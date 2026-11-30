@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetailIQ — Smart Kirana Assistant</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17243a;--muted:#6b7890;--line:#e5eaf1;--blue:#315efb;--green:#15966b;--orange:#ed9635;--red:#df5252}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
+header{background:#14243a;color:#fff;padding:22px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.5px}.brand span{color:#78a0ff}.tag{font-size:12px;color:#c5d2e6;margin-top:4px}
+.wrap{max-width:1120px;margin:26px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+button.secondary{background:#edf1ff;color:#294dd1}button.dark{background:#20334f}button.danger{background:#fff0f0;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #14243a08}
+.statlabel{color:var(--muted);font-size:12px}.stat{font-size:26px;font-weight:800;margin-top:8px}.statnote{font-size:11px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:15px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}h2{font-size:16px;margin:0}
+input,select{padding:11px;border:1px solid var(--line);border-radius:8px;width:100%;font:inherit;background:#fff;color:var(--ink);min-width:0}
+.row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;padding:10px 7px;border-bottom:1px solid var(--line)}td{padding:12px 7px;border-bottom:1px solid #eef1f5}tr:last-child td{border:0}
+.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#e8f7f0;color:#137c57;font-weight:700}.low{background:#fff0e5;color:#b76516}
+.small{font-size:11px;color:var(--muted)}.activity{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.activity:last-child{border:0}
+.voicebox{background:#f0f4ff;border:1px solid #dce5ff;border-radius:12px;padding:14px;margin-top:14px}.voicebox p{font-size:12px;color:#52617b;margin:7px 0}
+.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{margin:18px auto}.stat{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Retail<span>IQ</span></div><div class="tag">Your smart assistant for everyday store operations</div></div><div class="tag">KIRANA STORE MANAGEMENT</div></header>
+<main class="wrap">
+<div class="top"><div><h1>Store overview</h1><div class="sub">Track inventory, record transactions and spot items that need attention.</div></div><button onclick="openAdd()">＋ Add product</button></div>
+<section class="stats">
+<div class="card"><div class="statlabel">PRODUCTS</div><div class="stat" id="products">0</div><div class="statnote">Unique items in inventory</div></div>
+<div class="card"><div class="statlabel">UNITS IN STOCK</div><div class="stat" id="units">0</div><div class="statnote">Across all products</div></div>
+<div class="card"><div class="statlabel">LOW STOCK ALERTS</div><div class="stat" id="low">0</div><div class="statnote">At or below reorder level</div></div>
+<div class="card"><div class="statlabel">ESTIMATED STOCK VALUE</div><div class="stat" id="value">₹0</div><div class="statnote">Based on purchase price</div></div>
+</section>
+<div class="grid">
+<section class="card">
+<div class="sectionhead"><h2>Inventory</h2><input id="search" placeholder="Search products..." style="max-width:190px" oninput="renderTable()"></div>
+<div style="overflow:auto"><table><thead><tr><th>PRODUCT</th><th>STOCK</th><th>PRICE</th><th>STATUS</th><th></th></tr></thead><tbody id="inventory"></tbody></table></div>
+<div class="notice">Demo data is stored in this browser using localStorage. It is not synced to a server or shared across devices.</div>
+</section>
+<section>
+<div class="card">
+<div class="sectionhead"><h2 id="formTitle">Add a product</h2><span class="small">Inventory</span></div>
+<div class="formgrid">
+<input id="pname" placeholder="Product name">
+<input id="qty" type="number" min="0" placeholder="Quantity">
+<input id="price" type="number" min="0" step=".01" placeholder="Cost price (₹)">
+<input id="threshold" type="number" min="0" placeholder="Reorder level">
+</div>
+<div class="row"><button onclick="saveProduct()">Save product</button><button class="secondary" onclick="clearForm()">Clear</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:17px 0">
+<h2>Record a transaction</h2>
+<div class="row"><select id="txProduct"></select><select id="txType"><option value="sale">Sale (reduce stock)</option><option value="purchase">Purchase (add stock)</option></select></div>
+<div class="row"><input id="txQty" type="number" min="1" placeholder="Quantity"><button onclick="recordTx()">Record</button></div>
+<div class="voicebox"><b style="font-size:13px">🎙️ Voice assistant (experimental)</b><p>Try saying: “sold 2 rice” or “bought 5 soap”. Check the interpreted action before recording.</p><div class="row"><button class="dark" onclick="listen()">Start voice input</button></div><div class="small" id="voiceStatus">Voice input requires a supported browser and microphone permission.</div></div>
+</div>
+<div class="card" style="margin-top:15px"><div class="sectionhead"><h2>Recent activity</h2><span class="small">Latest first</span></div><div id="activity"><div class="small">No transactions yet.</div></div></div>
+</section>
+</div>
+</main>
+<script>
+const starter=[
+ {id:1,name:"Rice (1 kg)",qty:42,price:58,threshold:10},
+ {id:2,name:"Sunflower Oil (1 L)",qty:7,price:112,threshold:10},
+ {id:3,name:"Bath Soap",qty:24,price:32,threshold:8},
+ {id:4,name:"Toor Dal (1 kg)",qty:5,price:126,threshold:8},
+ {id:5,name:"Sugar (1 kg)",qty:18,price:44,threshold:6}
+];
+let items=JSON.parse(localStorage.getItem("retailiq_items")||"null")||starter;
+let logs=JSON.parse(localStorage.getItem("retailiq_logs")||"[]");
+function persist(){localStorage.setItem("retailiq_items",JSON.stringify(items));localStorage.setItem("retailiq_logs",JSON.stringify(logs))}
+function money(n){return "₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function render(){
+ document.getElementById("products").textContent=items.length;
+ document.getElementById("units").textContent=items.reduce((a,x)=>a+Number(x.qty),0);
+ document.getElementById("low").textContent=items.filter(x=>x.qty<=x.threshold).length;
+ document.getElementById("value").textContent=money(items.reduce((a,x)=>a+x.qty*x.price,0));
+ const sel=document.getElementById("txProduct"), old=sel.value;
+ sel.innerHTML=items.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join("");
+ if(items.some(x=>String(x.id)===old))sel.value=old;
+ renderTable();renderLogs();
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderTable(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const rows=items.filter(x=>x.name.toLowerCase().includes(q));
+ document.getElementById("inventory").innerHTML=rows.length?rows.map(x=>`<tr><td><b>${safe(x.name)}</b></td><td>${x.qty}</td><td>${money(x.price)}</td><td><span class="pill ${x.qty<=x.threshold?"low":""}">${x.qty<=x.threshold?"Low stock":"In stock"}</span></td><td><button class="danger" style="padding:6px 8px" onclick="removeItem(${x.id})">×</button></td></tr>`).join(""):`<tr><td colspan="5" class="small">No products found.</td></tr>`;
+}
+function renderLogs(){document.getElementById("activity").innerHTML=logs.length?logs.slice(0,6).map(l=>`<div class="activity"><b>${safe(l.name)}</b> — ${l.type==="sale"?"Sold":"Purchased"} ${l.qty} units <span class="small">· ${l.time}</span></div>`).join(""):'<div class="small">No transactions yet.</div>'}
+function clearForm(){["pname","qty","price","threshold"].forEach(id=>document.getElementById(id).value="");document.getElementById("formTitle").textContent="Add a product"}
+function openAdd(){clearForm();document.getElementById("pname").focus()}
+function saveProduct(){
+ const name=document.getElementById("pname").value.trim(),qty=Number(document.getElementById("qty").value),price=Number(document.getElementById("price").value),threshold=Number(document.getElementById("threshold").value);
+ if(!name||document.getElementById("qty").value===""||qty<0||price<0||threshold<0){alert("Enter a product name and valid non-negative numbers.");return}
+ const existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(existing){existing.qty=qty;existing.price=price;existing.threshold=threshold}else items.push({id:Date.now(),name,qty,price,threshold});
+ persist();render();clearForm();
+}
+function recordTx(){
+ const item=items.find(x=>x.id===Number(document.getElementById("txProduct").value)),type=document.getElementById("txType").value,n=Number(document.getElementById("txQty").value);
+ if(!item||!Number.isInteger(n)||n<=0){alert("Choose a product and enter a positive whole-number quantity.");return}
+ if(type==="sale"&&n>item.qty){alert("Not enough stock for this sale.");return}
+ item.qty+=type==="sale"?-n:n;
+ logs.unshift({name:item.name,type,qty:n,time:new Date().toLocaleString()});
+ document.getElementById("txQty").value="";persist();render();
+}
+function removeItem(id){if(confirm("Remove this product from inventory?")){items=items.filter(x=>x.id!==id);persist();render()}}
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){document.getElementById("voiceStatus").textContent="Speech recognition is not supported here. Use Chrome, or enter transactions manually.";return}
+ const r=new SR();r.lang="en-IN";r.onstart=()=>document.getElementById("voiceStatus").textContent="Listening…";r.onerror=()=>document.getElementById("voiceStatus").textContent="Could not hear you. Check microphone permission or type the transaction.";
+ r.onresult=e=>{
+  const said=e.results[0][0].transcript.toLowerCase();document.getElementById("voiceStatus").textContent='Heard: "'+said+'"';
+  const match=items.find(x=>said.includes(x.name.toLowerCase())||x.name.toLowerCase().split(" ").some(w=>w.length>3&&said.includes(w)));
+  const num=said.match(/\d+/),type=/buy|bought|purchase|purchased|add/.test(said)?"purchase":/sell|sold|sale/.test(said)?"sale":null;
+  if(match&&num&&type){document.getElementById("txProduct").value=match.id;document.getElementById("txType").value=type;document.getElementById("txQty").value=num[0];document.getElementById("voiceStatus").textContent=`Interpreted: ${type} ${num[0]} × ${match.name}. Review the transaction fields, then press Record.`}
+  else document.getElementById("voiceStatus").textContent="Could not confidently interpret that. Try “sold 2 rice” or enter it manually.";
+ };r.start();
+}
+render();
+</script>
+</body></html>
